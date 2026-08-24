@@ -3,131 +3,196 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Visor de Vientos ERA5 - Colombia</title>
-    
-    <!-- Leaflet CSS -->
+    <title>Visor de Vientos ERA5 — Colombia</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    
-    <!-- Custom CSS -->
     <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
     <!-- Header -->
     <header class="header">
         <div class="header-content">
-            <h1>Visor de Vientos ERA5 - Colombia</h1>
-            <p class="subtitle">Promedios multianuales mensuales (2010-2025) | Velocidad del viento a 10m</p>
+            <h1>Visor de Vientos ERA5 — Colombia</h1>
+            <p class="subtitle">Promedios multianuales mensuales (2010–2025) | Velocidad del viento a 10 m</p>
+        </div>
+        <div class="header-actions">
+            <!-- basemap toggle -->
+            <div class="basemap-toggle">
+                <button class="basemap-btn active" data-mode="light" title="Mapa claro">🗺</button>
+                <button class="basemap-btn" data-mode="hillshade" title="Hillshade">⛰</button>
+            </div>
         </div>
     </header>
-    
+
     <!-- Main Container -->
     <div class="container">
-        <!-- Sidebar Controls -->
-        <aside class="sidebar">
+        <!-- LEFT SIDEBAR: Map Controls -->
+        <aside class="sidebar sidebar-left">
             <div class="control-panel">
                 <h2>Control del Mapa</h2>
-                
-                <!-- Month Selector -->
-                <div class="control-group">
-                    <label for="month-select">Mes</label>
-                    <select id="month-select">
-                        <option value="0">Enero</option>
-                        <option value="1">Febrero</option>
-                        <option value="2">Marzo</option>
-                        <option value="3">Abril</option>
-                        <option value="4">Mayo</option>
-                        <option value="5">Junio</option>
-                        <option value="6">Julio</option>
-                        <option value="7">Agosto</option>
-                        <option value="8">Septiembre</option>
-                        <option value="9">Octubre</option>
-                        <option value="10">Noviembre</option>
-                        <option value="11">Diciembre</option>
-                    </select>
-                </div>
-                
+
                 <!-- Animation Controls -->
                 <div class="control-group">
-                    <label>Animación</label>
+                    <label>Animacion</label>
                     <div class="button-group">
                         <button id="play-btn" class="btn btn-primary">▶ Play</button>
                         <button id="pause-btn" class="btn btn-secondary" disabled>⏸ Pause</button>
                     </div>
                 </div>
-                
+
                 <!-- Speed Control -->
                 <div class="control-group">
-                    <label for="speed-slider">Velocidad de partículas</label>
+                    <label for="speed-slider">Velocidad de particulas</label>
                     <input type="range" id="speed-slider" min="0.5" max="3" step="0.1" value="1">
                     <span id="speed-value">1.0x</span>
                 </div>
-                
+
                 <!-- Opacity Control -->
                 <div class="control-group">
                     <label for="opacity-slider">Opacidad del viento</label>
-                    <input type="range" id="opacity-slider" min="0.1" max="1" step="0.1" value="0.7">
-                    <span id="opacity-value">0.7</span>
+                    <input type="range" id="opacity-slider" min="0.1" max="1" step="0.1" value="0.9">
+                    <span id="opacity-value">0.9</span>
                 </div>
-                
+
                 <!-- Color Scale -->
                 <div class="control-group">
                     <label>Escala de colores</label>
-                    <div class="color-scale" id="color-scale">
+                    <div class="color-scale">
                         <div class="color-bar"></div>
                         <div class="color-labels">
-                            <span>0</span>
-                            <span>3</span>
-                            <span>6</span>
-                            <span>9</span>
-                            <span>12+ m/s</span>
+                            <span>0</span><span>3</span><span>5</span>
+                            <span>7</span><span>9</span><span>12</span><span>15+ m/s</span>
                         </div>
                     </div>
                 </div>
-                
-                <!-- Statistics Panel -->
-                <div class="control-group stats-panel">
-                    <h3>Estadísticas del Mes</h3>
-                    <div id="stats-content">
-                        <p>Cargando datos...</p>
-                    </div>
-                </div>
-                
+
                 <!-- Data Source -->
                 <div class="control-group data-source">
                     <h3>Fuente de Datos</h3>
                     <p><strong>ECMWF ERA5</strong></p>
-                    <p>Período: 2010-2025</p>
-                    <p>Resolución: 0.25° × 0.25°</p>
-                    <p>Variable: Viento a 10m</p>
+                    <p>Periodo: 2010–2025</p>
+                    <p>Resolucion: 0.25° × 0.25°</p>
+                    <p>Variable: Viento a 10 m</p>
                 </div>
             </div>
         </aside>
-        
-        <!-- Map Container -->
+
+        <!-- MAP -->
         <main class="map-container">
             <div id="map"></div>
-            
-            <!-- Coordinates Display -->
-            <div id="coords-display" class="coords-display">
-                4.5000°, -72.0000°
-            </div>
-            
-            <!-- Loading Overlay -->
+            <div id="wind-tooltip" class="wind-tooltip"></div>
+            <div id="coords-display" class="coords-display">4.5000°, -72.0000°</div>
             <div id="loading-overlay" class="loading-overlay">
                 <div class="loading-spinner"></div>
                 <p>Cargando datos de viento...</p>
+                <pre id="debug-log" style="margin-top:1rem;font-size:0.7rem;color:#90a4ae;
+                     text-align:left;max-width:400px;max-height:120px;overflow:auto"></pre>
             </div>
         </main>
+
+        <!-- RIGHT SIDEBAR: Regional Analysis -->
+        <aside class="sidebar sidebar-right" id="sidebar-right">
+            <!-- collapse toggle -->
+            <button id="sidebar-collapse-btn" class="sidebar-collapse-btn" title="Colapsar panel">&#9654;</button>
+            <!-- resize handle -->
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle"></div>
+            <div class="control-panel" id="sidebar-right-content">
+                <h2>Analisis Regional</h2>
+
+                <!-- Region Selector -->
+                <div class="control-group">
+                    <label for="region-select">Region</label>
+                    <select id="region-select">
+                        <option value="">— Seleccionar region —</option>
+                    </select>
+                </div>
+
+                <!-- Region-specific month selector -->
+                <div class="control-group" id="region-month-group" style="display:none">
+                    <label for="region-month-select">Mes (region)</label>
+                    <select id="region-month-select">
+                        <option value="0">Enero</option><option value="1">Febrero</option>
+                        <option value="2">Marzo</option><option value="3">Abril</option>
+                        <option value="4">Mayo</option><option value="5">Junio</option>
+                        <option value="6">Julio</option><option value="7">Agosto</option>
+                        <option value="8">Septiembre</option><option value="9">Octubre</option>
+                        <option value="10">Noviembre</option><option value="11">Diciembre</option>
+                    </select>
+                </div>
+
+                <!-- Region Info -->
+                <div class="control-group" id="region-info" style="display:none">
+                    <div class="region-summary" id="region-summary"></div>
+                </div>
+
+                <!-- Wind Rose -->
+                <div class="control-group chart-group" id="wind-rose-section" style="display:none">
+                    <div class="chart-header">
+                        <label>Rosa de Vientos</label>
+                        <button class="btn-export" id="export-rose-btn" title="Descargar PNG">⬇</button>
+                    </div>
+                    <canvas id="wind-rose-canvas" width="420" height="420"></canvas>
+                </div>
+
+                <!-- Speed Chart -->
+                <div class="control-group chart-group" id="speed-chart-section" style="display:none">
+                    <div class="chart-header">
+                        <label>Velocidad mensual</label>
+                        <button class="btn-export" id="export-speed-btn" title="Descargar PNG">⬇</button>
+                    </div>
+                    <canvas id="speed-chart-canvas" width="420" height="220"></canvas>
+                </div>
+
+                <!-- Component Chart -->
+                <div class="control-group chart-group" id="component-chart-section" style="display:none">
+                    <div class="chart-header">
+                        <label>Componentes U y V</label>
+                        <button class="btn-export" id="export-comp-btn" title="Descargar PNG">⬇</button>
+                    </div>
+                    <canvas id="component-chart-canvas" width="420" height="220"></canvas>
+                </div>
+
+                <!-- Direction Frequency -->
+                <div class="control-group chart-group" id="calm-section" style="display:none">
+                    <canvas id="freq-chart-canvas" width="420" height="200"></canvas>
+                </div>
+
+                <!-- Export all -->
+                <div class="control-group" id="export-section" style="display:none">
+                    <button class="btn btn-primary" id="export-all-btn" style="width:100%">
+                        ⬇ Descargar todos los graficos (PNG)
+                    </button>
+                </div>
+
+                <!-- Dataset Downloads -->
+                <div class="control-group data-source">
+                    <h3>Datos</h3>
+                    <div class="button-group" style="flex-direction:column">
+                        <button class="btn btn-secondary" id="download-month-btn">
+                            ⬇ Mes actual (JSON)
+                        </button>
+                        <button class="btn btn-secondary" id="download-all-months-btn">
+                            ⬇ Los 12 meses (JSON)
+                        </button>
+                        <button class="btn btn-secondary" id="download-region-btn" style="display:none">
+                            ⬇ Datos de region (JSON)
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
     </div>
-    
+
     <!-- Footer -->
     <footer class="footer">
-        <p>© 2026 Universidad Nacional - Departamento de Geociencias | Datos: ECMWF ERA5</p>
+        <p>&copy; 2026 Universidad Nacional — Departamento de Geociencias | Datos: ECMWF ERA5</p>
     </footer>
-    
+
     <!-- Scripts -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="js/wind-layer.js"></script>
+    <script src="js/wind-rose.js"></script>
+    <script src="js/regional-charts.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>
