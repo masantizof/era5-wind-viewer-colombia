@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visor de Vientos ERA5 - Colombia</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <h1>Visor de Vientos ERA5 - Colombia</h1>
+            <p class="subtitle">Promedios multianuales mensuales (2010-2025) | Velocidad del viento a 10m</p>
+        </div>
+    </header>
+    
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar Controls -->
+        <aside class="sidebar">
+            <div class="control-panel">
+                <h2>Control del Mapa</h2>
+                
+                <!-- Month Selector -->
+                <div class="control-group">
+                    <label for="month-select">Mes</label>
+                    <select id="month-select">
+                        <option value="0">Enero</option>
+                        <option value="1">Febrero</option>
+                        <option value="2">Marzo</option>
+                        <option value="3">Abril</option>
+                        <option value="4">Mayo</option>
+                        <option value="5">Junio</option>
+                        <option value="6">Julio</option>
+                        <option value="7">Agosto</option>
+                        <option value="8">Septiembre</option>
+                        <option value="9">Octubre</option>
+                        <option value="10">Noviembre</option>
+                        <option value="11">Diciembre</option>
+                    </select>
+                </div>
+                
+                <!-- Animation Controls -->
+                <div class="control-group">
+                    <label>Animación</label>
+                    <div class="button-group">
+                        <button id="play-btn" class="btn btn-primary">▶ Play</button>
+                        <button id="pause-btn" class="btn btn-secondary" disabled>⏸ Pause</button>
+                    </div>
+                </div>
+                
+                <!-- Speed Control -->
+                <div class="control-group">
+                    <label for="speed-slider">Velocidad de partículas</label>
+                    <input type="range" id="speed-slider" min="0.5" max="3" step="0.1" value="1">
+                    <span id="speed-value">1.0x</span>
+                </div>
+                
+                <!-- Opacity Control -->
+                <div class="control-group">
+                    <label for="opacity-slider">Opacidad del viento</label>
+                    <input type="range" id="opacity-slider" min="0.1" max="1" step="0.1" value="0.7">
+                    <span id="opacity-value">0.7</span>
+                </div>
+                
+                <!-- Color Scale -->
+                <div class="control-group">
+                    <label>Escala de colores</label>
+                    <div class="color-scale" id="color-scale">
+                        <div class="color-bar"></div>
+                        <div class="color-labels">
+                            <span>0</span>
+                            <span>3</span>
+                            <span>6</span>
+                            <span>9</span>
+                            <span>12+ m/s</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Statistics Panel -->
+                <div class="control-group stats-panel">
+                    <h3>Estadísticas del Mes</h3>
+                    <div id="stats-content">
+                        <p>Cargando datos...</p>
+                    </div>
+                </div>
+                
+                <!-- Data Source -->
+                <div class="control-group data-source">
+                    <h3>Fuente de Datos</h3>
+                    <p><strong>ECMWF ERA5</strong></p>
+                    <p>Período: 2010-2025</p>
+                    <p>Resolución: 0.25° × 0.25°</p>
+                    <p>Variable: Viento a 10m</p>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Map Container -->
+        <main class="map-container">
+            <div id="map"></div>
+            
+            <!-- Coordinates Display -->
+            <div id="coords-display" class="coords-display">
+                4.5000°, -72.0000°
+            </div>
+            
+            <!-- Loading Overlay -->
+            <div id="loading-overlay" class="loading-overlay">
+                <div class="loading-spinner"></div>
+                <p>Cargando datos de viento...</p>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2026 Universidad Nacional - Departamento de Geociencias | Datos: ECMWF ERA5</p>
+    </footer>
+    
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/wind-layer.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
